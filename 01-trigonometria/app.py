@@ -22,7 +22,7 @@ with st.expander(T["exp_title"], expanded=False):
 st.caption(T["cap"])
 
 # ==========================================
-# PARTE 1: ANIMACIÓN PERPETUA (NO SE TOCA)
+# PARTE 1: ANIMACIÓN PERPETUA
 # ==========================================
 c1, c2, c3, c4, c5, c6 = st.columns(6)
 active_waves = {
@@ -37,11 +37,11 @@ active_waves = {
 ruta_html = Path(__file__).parent / "animacion.html"
 html_code = ruta_html.read_text(encoding="utf-8")
 html_code = html_code.replace("__ACTIVE_JSON__", json.dumps(active_waves))
-html_code = html_code.replace("__BTN_PAUSE__", T["pause"])
-html_code = html_code.replace("__BTN_PLAY__", T["play"])
-html_code = html_code.replace("__BTN_VSIN__", T["v_sin"])
-html_code = html_code.replace("__BTN_VCOS__", T["v_cos"])
-html_code = html_code.replace("__BTN_VTAN__", T["v_tan"])
+html_code = html_code.replace("__BTN_PAUSE__", T.get("pause", "⏸️ Pausar"))
+html_code = html_code.replace("__BTN_PLAY__", T.get("play", "▶️ Reanudar"))
+html_code = html_code.replace("__BTN_VSIN__", T.get("v_sin", "🟢 Vista Seno"))
+html_code = html_code.replace("__BTN_VCOS__", T.get("v_cos", "🔵 Vista Coseno"))
+html_code = html_code.replace("__BTN_VTAN__", T.get("v_tan", "🔴 Vista Tangente"))
 
 components.html(html_code, height=400)
 
@@ -139,12 +139,53 @@ with col_right:
         fig.add_trace(go.Scatter(x=np.cos(theta_c), y=np.sin(theta_c), mode="lines",
                                  line=dict(color="#8b949e", width=2), name=T["unit_circle"]))
 
-        # Área sombreada del Triángulo Rectángulo (Pitágoras)
+        # Signos para proyectar los cuadrados siempre hacia AFUERA del triángulo
+        sx_dir = 1.0 if c_val >= 0 else -1.0
+        sy_dir = 1.0 if s_val >= 0 else -1.0
+        orient = sx_dir * sy_dir  # +1 en Q1/Q3, -1 en Q2/Q4
+
+        # 1. Cuadrado del Cateto Adyacente: cos²(θ) (Azul, hacia afuera en Y)
+        if abs(c_val) > 1e-3:
+            dy_cos = -sy_dir * abs(c_val)
+            fig.add_trace(go.Scatter(
+                x=[0, c_val, c_val, 0, 0],
+                y=[0, 0, dy_cos, dy_cos, 0],
+                fill="toself",
+                fillcolor="rgba(88, 166, 255, 0.22)",
+                line=dict(color="#58a6ff", width=1.5),
+                name=f"cos² = {c_val**2:.2f}"
+            ))
+
+        # 2. Cuadrado del Cateto Opuesto: sin²(θ) (Verde, hacia afuera en X)
+        if abs(s_val) > 1e-3:
+            dx_sin = sx_dir * abs(s_val)
+            fig.add_trace(go.Scatter(
+                x=[c_val, c_val + dx_sin, c_val + dx_sin, c_val, c_val],
+                y=[0, 0, s_val, s_val, 0],
+                fill="toself",
+                fillcolor="rgba(63, 185, 80, 0.22)",
+                line=dict(color="#3fb950", width=1.5),
+                name=f"sin² = {s_val**2:.2f}"
+            ))
+
+        # 3. Cuadrado de la Hipotenusa: r² = 1 (Naranja, perpendicular hacia afuera)
+        nx = -orient * s_val
+        ny = orient * c_val
+        fig.add_trace(go.Scatter(
+            x=[0, c_val, c_val + nx, nx, 0],
+            y=[0, s_val, s_val + ny, ny, 0],
+            fill="toself",
+            fillcolor="rgba(240, 136, 62, 0.22)",
+            line=dict(color="#f0883e", width=1.5),
+            name="r² = 1.00"
+        ))
+
+        # Área sombreada central del Triángulo Rectángulo
         fig.add_trace(go.Scatter(
             x=[0, c_val, c_val, 0],
             y=[0, 0, s_val, 0],
             fill="toself",
-            fillcolor="rgba(240, 136, 62, 0.14)",
+            fillcolor="rgba(255, 255, 255, 0.08)",
             line=dict(width=0),
             hoverinfo="skip",
             showlegend=False
@@ -152,14 +193,12 @@ with col_right:
 
         # Cuadro de ángulo recto (90°) en el vértice (cos, 0)
         if abs(c_val) > 0.12 and abs(s_val) > 0.12:
-            sq = 0.08
-            sx = np.sign(c_val) * sq
-            sy = np.sign(s_val) * sq
+            sq = 0.09
             fig.add_trace(go.Scatter(
-                x=[c_val - sx, c_val - sx, c_val],
-                y=[0, sy, sy],
+                x=[c_val - sx_dir * sq, c_val - sx_dir * sq, c_val],
+                y=[0, sy_dir * sq, sy_dir * sq],
                 mode="lines",
-                line=dict(color="#8b949e", width=1.5),
+                line=dict(color="#c9d1d9", width=1.5),
                 hoverinfo="skip",
                 showlegend=False
             ))
@@ -174,10 +213,10 @@ with col_right:
 
         # Hipotenusa: Radio = 1 (Naranja)
         fig.add_trace(go.Scatter(x=[0, c_val], y=[0, s_val], mode="lines+markers",
-                                 line=dict(color="#f0883e", width=3), marker=dict(size=10), name=T["hyp"]))
+                                 line=dict(color="#f0883e", width=3), marker=dict(size=9), name=T["hyp"]))
 
-        fig.update_xaxes(range=[-1.3, 1.3], fixedrange=True, zeroline=True, zerolinecolor="#30363d")
-        fig.update_yaxes(range=[-1.3, 1.3], fixedrange=True, scaleanchor="x", scaleratio=1, zeroline=True, zerolinecolor="#30363d")
-        fig.update_layout(template="plotly_dark", height=380, margin=dict(l=10, r=10, t=10, b=10))
+        fig.update_xaxes(range=[-2.15, 2.15], fixedrange=True, zeroline=True, zerolinecolor="#30363d")
+        fig.update_yaxes(range=[-2.15, 2.15], fixedrange=True, scaleanchor="x", scaleratio=1, zeroline=True, zerolinecolor="#30363d")
+        fig.update_layout(template="plotly_dark", height=420, margin=dict(l=10, r=10, t=10, b=10))
 
         st.plotly_chart(fig, use_container_width=True)
