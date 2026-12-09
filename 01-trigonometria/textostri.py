@@ -1,77 +1,224 @@
-TEXTOS = {
-    "Español": {
-        "title": "📐 Capítulo 01: El Círculo y las Sombras",
-        "cap": "Activa una o varias ondas para resaltarlas al mismo tiempo:",
-        "pause": "⏸️ Pausar",
-        "play": "▶️ Reanudar",
-        "sin": "Seno (sen)",
-        "cos": "Coseno (cos)",
-        "tan": "Tangente (tan)",
-        "csc": "Cosecante (1/sen)",
-        "sec": "Secante (1/cos)",
-        "cot": "Cotangente (1/tan)",
-        "exp_title": "📖 Definiciones Intuitivas (Haz clic para leer)",
-        "defs": """
-        * **🟢 Seno:** Es la **altura vertical** (sombra en la pared) del punto que gira. Nunca pasa de `1` ni baja de `-1`.
-        * **🔵 Coseno:** Es la **distancia horizontal** (sombra en el suelo). Nunca pasa de `1` ni baja de `-1`.
-        * **🔴 Tangente (sen / cos):** Es la proyección sobre la pared derecha. En `90°` y `270°`, el coseno vale `0` y la tangente se dispara al infinito.
-        * **🟩 Cosecante (1 / sen):** La inversa del Seno. Vive por fuera del pasillo `[-1, 1]`, tocando las crestas del Seno.
-        * **🟦 Secante (1 / cos):** La inversa del Coseno. Vive por fuera de `[-1, 1]`, rebotando sobre las crestas del Coseno.
-        * **🟣 Cotangente (cos / sen):** La inversa de la Tangente. Se dispara al infinito cuando el Seno vale `0`.
-        """,
-        "calc_title": "🧮 Calculadora Manual del Círculo Unitario",
-        "calc_input": "Escribe cualquier ángulo en grados (ej. 30, 45, 90, -60, 720):",
-        "calc_rad": "Equivalente en Radianes:",
-        "inf": "∞ (Indefinido)"
-    },
-    "English": {
-        "title": "📐 Chapter 01: The Circle and the Shadows",
-        "cap": "Toggle one or more waves to highlight them simultaneously:",
-        "pause": "⏸️ Pause",
-        "play": "▶️ Play",
-        "sin": "Sine (sin)",
-        "cos": "Cosine (cos)",
-        "tan": "Tangent (tan)",
-        "csc": "Cosecant (1/sin)",
-        "sec": "Secant (1/cos)",
-        "cot": "Cotangent (1/tan)",
-        "exp_title": "📖 Intuitive Definitions (Click to expand)",
-        "defs": """
-        * **🟢 Sine:** The **vertical height** (shadow on the wall) of the rotating point. Forever bounded between `-1` and `1`.
-        * **🔵 Cosine:** The **horizontal distance** (shadow on the floor). Forever bounded between `-1` and `1`.
-        * **🔴 Tangent (sin / cos):** Projection onto the right wall. At `90°` and `270°`, Cosine hits `0` and Tangent shoots to infinity.
-        * **🟩 Cosecant (1 / sin):** The reciprocal of Sine. Lives outside `[-1, 1]`, kissing the peaks of the Sine wave.
-        * **🟦 Secant (1 / cos):** The reciprocal of Cosine. Lives outside `[-1, 1]`, bouncing off the peaks of the Cosine wave.
-        * **🟣 Cotangent (cos / sin):** The reciprocal of Tangent. Shoots to infinity whenever Sine hits `0`.
-        """,
-        "calc_title": "🧮 Manual Unit Circle Calculator",
-        "calc_input": "Type any angle in degrees (e.g., 30, 45, 90, -60, 720):",
-        "calc_rad": "Equivalent in Radians:",
-        "inf": "∞ (Undefined)"
-    },
-    "Italiano": {
-        "title": "📐 Capitolo 01: Il Cerchio e le Ombre",
-        "cap": "Attiva una o più onde per evidenziarle contemporaneamente:",
-        "pause": "⏸️ Pausa",
-        "play": "▶️ Riprendi",
-        "sin": "Seno (sen)",
-        "cos": "Coseno (cos)",
-        "tan": "Tangente (tan)",
-        "csc": "Cosecante (1/sen)",
-        "sec": "Secante (1/cos)",
-        "cot": "Cotangente (1/tan)",
-        "exp_title": "📖 Definizioni Intuitive (Clicca per aprire)",
-        "defs": """
-        * **🟢 Seno:** È l'**altezza verticale** (ombra sul muro) del punto che ruota. Rimane sempre tra `-1` e `1`.
-        * **🔵 Coseno:** È la **distanza orizzontale** (ombra sul pavimento). Rimane sempre tra `-1` e `1`.
-        * **🔴 Tangente (sen / cos):** Proiezione sulla parete destra. A `90°` e `270°`, il Coseno vale `0` e la Tangente va all'infinito.
-        * **🟩 Cosecante (1 / sen):** L'inverso del Seno. Vive fuori dal corridoio `[-1, 1]`, toccando le creste del Seno.
-        * **🟦 Secante (1 / cos):** L'inverso del Coseno. Vive fuori da `[-1, 1]`, rimbalzando sulle creste del Coseno.
-        * **🟣 Cotangente (cos / sen):** L'inverso della Tangente. Va all'infinito quando il Seno vale `0`.
-        """,
-        "calc_title": "🧮 Calcolatrice Manuale del Cerchio Unitario",
-        "calc_input": "Inserisci qualsiasi angolo in gradi (es. 30, 45, 90, -60, 720):",
-        "calc_rad": "Equivalente in Radianti:",
-        "inf": "∞ (Indefinito)"
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; background-color: #0e1117; font-family: sans-serif; color: white; overflow: hidden; }
+  .toolbar { padding: 6px 12px; background: #161b22; border-radius: 8px; margin-bottom: 8px; border: 1px solid #30363d; display: flex; gap: 8px; align-items: center; }
+  button { background-color: #238636; color: white; border: none; padding: 6px 14px; font-size: 13px; font-weight: 600; border-radius: 6px; cursor: pointer; }
+  button.paused { background-color: #d29922; }
+  .vbtn { background-color: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
+  .vbtn.s { background-color: #238636; border-color: #3fb950; color: white; }
+  .vbtn.c { background-color: #1f6feb; border-color: #58a6ff; color: white; }
+  .vbtn.t { background-color: #da3633; border-color: #f85149; color: white; }
+  canvas { display: block; width: 100%; height: 340px; background-color: #0e1117; border-radius: 8px; border: 1px solid #21262d; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button id="toggleBtn" onclick="togglePlay()">__BTN_PAUSE__</button>
+    <span style="color:#30363d;">|</span>
+    <button id="bSin" class="vbtn s" onclick="setView('sin')">🟢 Vista Seno</button>
+    <button id="bCos" class="vbtn" onclick="setView('cos')">🔵 Vista Coseno</button>
+    <button id="bTan" class="vbtn" onclick="setView('tan')">🔴 Vista Tangente</button>
+  </div>
+  <canvas id="trigCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('trigCanvas');
+    const ctx = canvas.getContext('2d');
+    const btn = document.getElementById('toggleBtn');
+
+    let isPlaying = true;
+    let view = 'sin';
+    let angle = 0;
+
+    const active = __ACTIVE_JSON__;
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      btn.innerText = isPlaying ? "__BTN_PAUSE__" : "__BTN_PLAY__";
+      btn.classList.toggle("paused", !isPlaying);
     }
-}
+
+    function setView(v) {
+      view = v;
+      document.getElementById('bSin').className = 'vbtn' + (v === 'sin' ? ' s' : '');
+      document.getElementById('bCos').className = 'vbtn' + (v === 'cos' ? ' c' : '');
+      document.getElementById('bTan').className = 'vbtn' + (v === 'tan' ? ' t' : '');
+    }
+
+    function drawWave(fn, color, isHighlighted, startX, width, centerY, scaleY) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = isHighlighted ? 1.0 : 0.14;
+      ctx.lineWidth = isHighlighted ? 3.2 : 1.5;
+
+      let drawing = false;
+      for (let px = 0; px <= width; px += 2) {
+        const theta = angle - (px / width) * 4 * Math.PI;
+        const val = fn(theta);
+        if (Math.abs(val) > 3.2 || isNaN(val)) {
+          drawing = false;
+          continue;
+        }
+        const py = centerY - val * scaleY;
+        if (!drawing) {
+          ctx.moveTo(startX + px, py);
+          drawing = true;
+        } else {
+          ctx.lineTo(startX + px, py);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animate() {
+      const w = canvas.clientWidth || window.innerWidth || 800;
+      const h = 340;
+      
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      const cx0 = Math.min(140, w * 0.22);
+      const cy0 = h / 2;
+      const r = 80;
+      const wsx = cx0 + r + 60;
+      const ww = Math.max(100, w - wsx - 20);
+
+      // Ejes base y círculo unitario
+      ctx.strokeStyle = '#30363d';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx0 - r - 15, cy0); ctx.lineTo(cx0 + r + 15, cy0);
+      ctx.moveTo(cx0, cy0 - r - 15); ctx.lineTo(cx0, cy0 + r + 15);
+      ctx.moveTo(wsx, cy0); ctx.lineTo(w - 20, cy0);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#8b949e';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx0, cy0, r, 0, 2 * Math.PI);
+      ctx.stroke();
+
+      // Límites [-1, 1]
+      ctx.save();
+      ctx.strokeStyle = '#8b949e';
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(wsx, cy0 - r); ctx.lineTo(w - 20, cy0 - r);
+      ctx.moveTo(wsx, cy0 + r); ctx.lineTo(w - 20, cy0 + r);
+      ctx.stroke();
+      ctx.restore();
+
+      const sinV = Math.sin(angle);
+      const cosV = Math.cos(angle);
+      const tanV = Math.tan(angle);
+
+      const isCos = (view === 'cos');
+      const px = isCos ? (cx0 + sinV * r) : (cx0 + cosV * r);
+      const py = isCos ? (cy0 - cosV * r) : (cy0 - sinV * r);
+
+      // 1. Vista Seno
+      if (view === 'sin') {
+        ctx.save();
+        ctx.strokeStyle = '#3fb950';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(px, cy0); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wsx, py); ctx.stroke();
+
+        ctx.globalAlpha = 1.0;
+        ctx.fillStyle = '#3fb950';
+        ctx.beginPath(); ctx.arc(wsx, py, 5, 0, 2 * Math.PI); ctx.fill();
+        ctx.restore();
+      }
+
+      // 2. Vista Coseno
+      if (view === 'cos') {
+        ctx.save();
+        ctx.strokeStyle = '#58a6ff';
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(px, cy0); ctx.lineTo(px, py); ctx.stroke();
+
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(wsx, py); ctx.stroke();
+
+        ctx.globalAlpha = 1.0;
+        ctx.fillStyle = '#58a6ff';
+        ctx.beginPath(); ctx.arc(wsx, py, 5, 0, 2 * Math.PI); ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. Vista Tangente
+      if (view === 'tan') {
+        ctx.save();
+        ctx.strokeStyle = '#f85149';
+        ctx.globalAlpha = 0.3;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx0 + r, cy0 - r * 2.1);
+        ctx.lineTo(cx0 + r, cy0 + r * 2.1);
+        ctx.stroke();
+        ctx.restore();
+
+        if (Math.abs(tanV) <= 2.3) {
+          const ty = cy0 - tanV * r;
+          ctx.save();
+          ctx.strokeStyle = '#f0883e';
+          ctx.globalAlpha = 0.4;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(cx0 + r, ty); ctx.stroke();
+
+          ctx.strokeStyle = '#f85149';
+          ctx.globalAlpha = 1.0;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx0 + r, cy0); ctx.lineTo(cx0 + r, ty); ctx.stroke();
+
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx0 + r, ty); ctx.lineTo(wsx, ty); ctx.stroke();
+
+          ctx.globalAlpha = 1.0;
+          ctx.fillStyle = '#f85149';
+          ctx.beginPath(); ctx.arc(wsx, ty, 5, 0, 2 * Math.PI); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Radio giratorio
+      ctx.save();
+      ctx.strokeStyle = '#f0883e';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx0, cy0); ctx.lineTo(px, py); ctx.stroke();
+      ctx.fillStyle = '#f0883e';
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.restore();
+
+      // Dibujar las 6 ondas
+      drawWave(t => Math.sin(t), '#3fb950', active.sin, wsx, ww, cy0, r);
+      drawWave(t => Math.cos(t), '#58a6ff', active.cos, wsx, ww, cy0, r);
+      drawWave(t => Math.tan(t), '#f85149', active.tan, wsx, ww, cy0, r);
+      drawWave(t => 1 / Math.sin(t), '#56d364', active.csc, wsx, ww, cy0, r);
+      drawWave(t => 1 / Math.cos(t), '#79c0ff', active.sec, wsx, ww, cy0, r);
+      drawWave(t => Math.cos(t) / Math.sin(t), '#d2a8ff', active.cot, wsx, ww, cy0, r);
+
+      if (isPlaying) {
+        angle += 0.025;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
